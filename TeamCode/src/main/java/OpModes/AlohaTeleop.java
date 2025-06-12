@@ -9,32 +9,42 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 import Controllers.ActionsController;
+import Controllers.OuttakeController;
 
 @Config
 @TeleOp(name = "Main Teleop",group = "Competition")
 public class AlohaTeleop extends LinearOpMode {
     private ActionsController actionsController;
+    private OuttakeController outtakeController;
     private GamepadEx driver1;
 
     @Override
     public void runOpMode(){
-        actionsController = new ActionsController(hardwareMap);
 
+        driver1 = new GamepadEx(gamepad1);
+        actionsController = new ActionsController(hardwareMap);
+        outtakeController = new OuttakeController();
+
+        outtakeController.initialize(hardwareMap,"OuttakeClaw",true);
         telemetry.addData("Status, ","Initialized");
         waitForStart();
         while (opModeIsActive()){
-            GamepadEx driver1 = new GamepadEx(gamepad1);
+            driver1.readButtons();
 
-            if(driver1.wasJustPressed(GamepadKeys.Button.B)){
-                actionsController.toBusket();
+            if (driver1.wasJustPressed(GamepadKeys.Button.B)){
+                outtakeController.setClawPosition(0);
             }
-
+            else if(driver1.wasJustPressed(GamepadKeys.Button.A)){
+                outtakeController.setClawPosition(1);
+            }
+            else if(driver1.wasJustPressed(GamepadKeys.Button.X)){
+                outtakeController.setClawPosition(0.5);
+            }
             actionsController.update();
 
             telemetry.addData("Status", "Running");
             telemetry.addData("Action Busy", actionsController.isBusy() ? "YES" : "NO");
             telemetry.update();
-
 
         }
 
